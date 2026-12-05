@@ -34,6 +34,7 @@ Future<TestHarness> pumpHabitFlow(
   SharedPreferences? preferences,
   FakeReminderScheduler? scheduler,
   DateTime? today,
+  Size surfaceSize = const Size(430, 932),
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   if (preferences == null) {
@@ -42,7 +43,13 @@ Future<TestHarness> pumpHabitFlow(
   final prefs = preferences ?? await SharedPreferences.getInstance();
   final db = database ?? AppDatabase.forTesting(NativeDatabase.memory());
   final fakeScheduler = scheduler ?? FakeReminderScheduler();
-  await tester.binding.setSurfaceSize(const Size(430, 932));
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = surfaceSize;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  await tester.binding.setSurfaceSize(surfaceSize);
   final currentDay = today ?? DateX.today();
   final now = DateTime(
     currentDay.year,

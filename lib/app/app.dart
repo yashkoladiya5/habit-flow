@@ -9,6 +9,7 @@ import '../core/providers/app_providers.dart';
 import '../core/router/app_router.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/app_tokens.dart';
+import '../core/widgets/shell_toast.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = createAppRouter();
@@ -48,7 +49,14 @@ class HabitFlowApp extends ConsumerWidget {
                 tokens.isDark ? Brightness.light : Brightness.dark,
             systemNavigationBarContrastEnforced: false,
           ),
-          child: _ReminderSync(child: child ?? const SizedBox.shrink()),
+          child: _ReminderSync(
+            child: Stack(
+              children: [
+                child ?? const SizedBox.shrink(),
+                const RouteToastHost(),
+              ],
+            ),
+          ),
         );
       },
     );

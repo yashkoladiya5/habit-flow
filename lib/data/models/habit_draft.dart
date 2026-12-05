@@ -51,7 +51,8 @@ class HabitDraft {
       colorValue: colorValue ?? this.colorValue,
       frequency: frequency ?? this.frequency,
       weekdays: weekdays ?? this.weekdays,
-      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderEnabled:
+          clearReminder ? false : (reminderEnabled ?? this.reminderEnabled),
       reminderMinutes:
           clearReminder ? null : (reminderMinutes ?? this.reminderMinutes),
     );

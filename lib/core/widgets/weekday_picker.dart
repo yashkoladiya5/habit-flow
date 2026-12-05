@@ -64,6 +64,7 @@ class _DayChip extends StatelessWidget {
       selected: selected,
       label: weekdayShortLabels[day - 1],
       child: GestureDetector(
+        key: ValueKey('weekday-$day'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(

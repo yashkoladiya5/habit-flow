@@ -222,6 +222,99 @@ void main() {
     });
   });
 
+  group('edge cases', () {
+    test('a habit is never scheduled before it was created', () {
+      final schedule = daily(1, created: DateTime(2026, 3, 10));
+      final summary = summarizeDay(
+        schedules: [schedule],
+        completions: const {},
+        date: DateTime(2026, 3, 9),
+      );
+      expect(summary.scheduled, 0);
+      expect(summary.isPerfect, isFalse);
+    });
+
+    test('completions on unscheduled days do not count', () {
+      final schedule = daily(
+        1,
+        frequency: HabitFrequency.custom,
+        weekdays: {1},
+      );
+      final summary = summarizeDay(
+        schedules: [schedule],
+        completions: completionsFor(1, [DateTime(2026, 1, 6)]),
+        date: DateTime(2026, 1, 6),
+      );
+      expect(summary.scheduled, 0);
+      expect(summary.completed, 0);
+    });
+
+    test('habit streak includes today once it is completed', () {
+      final schedule = daily(1);
+      final completions = completionsFor(1, [
+        DateTime(2026, 1, 9),
+        DateTime(2026, 1, 10),
+      ]);
+      expect(
+        currentHabitStreak(
+          schedule: schedule,
+          completions: completions,
+          today: DateTime(2026, 1, 10),
+        ),
+        2,
+      );
+    });
+
+    test('habit streak treats an unfinished today as still open', () {
+      final schedule = daily(1);
+      final completions = completionsFor(1, [DateTime(2026, 1, 9)]);
+      expect(
+        currentHabitStreak(
+          schedule: schedule,
+          completions: completions,
+          today: DateTime(2026, 1, 10),
+        ),
+        1,
+      );
+    });
+
+    test('best habit streak spans gaps without resetting on off days', () {
+      final schedule = daily(
+        1,
+        frequency: HabitFrequency.custom,
+        weekdays: {1, 3, 5},
+      );
+      // Mon 5, Wed 7, Fri 9 of 2026, then Fri 16, Mon 19.
+      final completions = completionsFor(1, [
+        DateTime(2026, 1, 5),
+        DateTime(2026, 1, 7),
+        DateTime(2026, 1, 9),
+        DateTime(2026, 1, 16),
+        DateTime(2026, 1, 19),
+      ]);
+      expect(
+        bestHabitStreak(
+          schedule: schedule,
+          completions: completions,
+          today: DateTime(2026, 1, 19),
+        ),
+        3,
+      );
+    });
+
+    test('totals count unique records', () {
+      expect(totalCompletions(const {}), 0);
+      expect(
+        totalCompletions({
+          (habitId: 1, dateKey: '2026-01-01'),
+          (habitId: 1, dateKey: '2026-01-02'),
+          (habitId: 2, dateKey: '2026-01-01'),
+        }),
+        3,
+      );
+    });
+  });
+
   group('month statistics', () {
     test('counts only up to today in the current month', () {
       final schedules = [daily(1)];

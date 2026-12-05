@@ -68,6 +68,7 @@ class _HomeBody extends ConsumerWidget {
     final hasHabits = data.habits.isNotEmpty;
 
     return CustomScrollView(
+      key: const ValueKey('home-scroll'),
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
@@ -715,7 +716,9 @@ class _WelcomeHero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: Space.sm),
-                Eyebrow('WELCOME TO HABITFLOW', color: t.heroMuted),
+                Expanded(
+                  child: Eyebrow('WELCOME TO HABITFLOW', color: t.heroMuted),
+                ),
               ],
             ),
             const SizedBox(height: Space.xl),

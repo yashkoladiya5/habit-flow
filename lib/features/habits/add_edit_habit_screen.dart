@@ -41,27 +41,19 @@ class AddEditHabitScreen extends ConsumerWidget {
       return const _HabitEditor();
     }
     final habitAsync = ref.watch(habitByIdProvider(habitId!));
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(LucideIcons.chevronLeft),
-          onPressed: () => _close(context),
-        ),
-        title: Text(
-          'Edit habit',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppTokens.of(context).inkMuted,
-              ),
-        ),
+    return habitAsync.when(
+      data: (habit) => habit == null
+          ? const _HabitNotFoundScreen()
+          : _HabitEditor(habit: habit),
+      loading: () => const _EditorStatusScreen(
+        title: 'Edit habit',
+        child: AppLoading(label: 'Opening your habit'),
       ),
-      body: AsyncContent<Habit?>(
-        value: habitAsync,
-        onRetry: () => ref.invalidate(habitByIdProvider(habitId!)),
-        builder: (habit) {
-          if (habit == null) return const _HabitNotFound();
-          return _HabitEditor(habit: habit);
-        },
+      error: (error, stackTrace) => _EditorStatusScreen(
+        title: 'Edit habit',
+        child: AppErrorView(
+          onRetry: () => ref.invalidate(habitByIdProvider(habitId!)),
+        ),
       ),
     );
   }
@@ -88,6 +80,47 @@ class _HabitNotFound extends StatelessWidget {
         onPressed: () => context.go('/habits'),
         child: const Text('Back to habits'),
       ),
+    );
+  }
+}
+
+class _HabitNotFoundScreen extends StatelessWidget {
+  const _HabitNotFoundScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _EditorStatusScreen(
+      title: 'Edit habit',
+      child: _HabitNotFound(),
+    );
+  }
+}
+
+class _EditorStatusScreen extends StatelessWidget {
+  const _EditorStatusScreen({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Scaffold(
+      backgroundColor: t.background,
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(LucideIcons.chevronLeft),
+          onPressed: () => AddEditHabitScreen._close(context),
+        ),
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: t.inkMuted,
+              ),
+        ),
+      ),
+      body: SafeArea(top: false, child: child),
     );
   }
 }
@@ -179,6 +212,7 @@ class _HabitEditorState extends ConsumerState<_HabitEditor> {
               child: Form(
                 key: _formKey,
                 child: SingleChildScrollView(
+                  key: const ValueKey('editor-scroll'),
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(
                     Space.screen,
@@ -455,6 +489,7 @@ class _HabitEditorState extends ConsumerState<_HabitEditor> {
                                   ),
                                 ),
                                 Switch(
+                                  key: const ValueKey('reminder-switch'),
                                   value: _reminderEnabled,
                                   onChanged: (value) => unawaited(
                                     _setReminderEnabled(value),
@@ -601,6 +636,7 @@ class _HabitEditorState extends ConsumerState<_HabitEditor> {
         icon: LucideIcons.bellOff,
         actionLabel: 'Settings',
         onAction: () => unawaited(scheduler.openSystemSettings()),
+        bottomOffset: 80,
       );
       return;
     }
@@ -667,6 +703,7 @@ class _HabitEditorState extends ConsumerState<_HabitEditor> {
         context,
         'Could not save this habit. Please try again.',
         error: true,
+        bottomOffset: 80,
       );
     }
   }
@@ -701,6 +738,7 @@ class _HabitEditorState extends ConsumerState<_HabitEditor> {
         context,
         'Could not delete that habit. Please try again.',
         error: true,
+        bottomOffset: 80,
       );
     }
   }
@@ -892,6 +930,7 @@ class _SaveBar extends StatelessWidget {
             Space.sm,
           ),
           child: FilledButton(
+            key: const ValueKey('save-habit'),
             onPressed: saving ? null : onSave,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,

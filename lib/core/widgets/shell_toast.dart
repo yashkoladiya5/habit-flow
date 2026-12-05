@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ class AppToastData {
     required this.error,
     this.actionLabel,
     this.onAction,
+    this.bottomOffset = 0,
   });
 
   final int id;
@@ -25,9 +27,15 @@ class AppToastData {
   final bool error;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final double bottomOffset;
 }
 
 final shellToastProvider =
+    NotifierProvider<ShellToastController, AppToastData?>(
+  ShellToastController.new,
+);
+
+final routeToastProvider =
     NotifierProvider<ShellToastController, AppToastData?>(
   ShellToastController.new,
 );
@@ -48,6 +56,7 @@ class ShellToastController extends Notifier<AppToastData?> {
     bool error = false,
     String? actionLabel,
     VoidCallback? onAction,
+    double bottomOffset = 0,
   }) {
     _timer?.cancel();
     state = AppToastData(
@@ -57,6 +66,7 @@ class ShellToastController extends Notifier<AppToastData?> {
       error: error,
       actionLabel: actionLabel,
       onAction: onAction,
+      bottomOffset: bottomOffset,
     );
     _timer = Timer(
       Duration(seconds: actionLabel != null ? 6 : 4),
@@ -93,6 +103,29 @@ void showShellToast(
       );
 }
 
+/// Shows a toast above the current route, outside the shell. Used by
+/// full-screen routes such as the habit editor and Discover.
+void showRouteToast(
+  BuildContext context,
+  String message, {
+  IconData icon = LucideIcons.check,
+  bool error = false,
+  String? actionLabel,
+  VoidCallback? onAction,
+  double bottomOffset = 0,
+}) {
+  ProviderScope.containerOf(context, listen: false)
+      .read(routeToastProvider.notifier)
+      .show(
+        message,
+        icon: icon,
+        error: error,
+        actionLabel: actionLabel,
+        onAction: onAction,
+        bottomOffset: bottomOffset,
+      );
+}
+
 class ShellToast extends ConsumerWidget {
   const ShellToast({super.key});
 
@@ -123,6 +156,50 @@ class ShellToast extends ConsumerWidget {
               onDismiss: () =>
                   ref.read(shellToastProvider.notifier).dismiss(),
             ),
+    );
+  }
+}
+
+class RouteToastHost extends ConsumerWidget {
+  const RouteToastHost({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(routeToastProvider);
+    if (data == null) return const SizedBox.shrink();
+    final media = MediaQuery.of(context);
+    final bottom = math.max(media.viewInsets.bottom, media.viewPadding.bottom) +
+        Space.md +
+        data.bottomOffset;
+    return Positioned(
+      left: Space.md,
+      right: Space.md,
+      bottom: bottom,
+      child: Material(
+        type: MaterialType.transparency,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.25),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: _ShellToastBody(
+            key: ValueKey('route-toast-${data.id}'),
+            data: data,
+            onDismiss: () => ref.read(routeToastProvider.notifier).dismiss(),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -81,6 +81,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
       ..sort((a, b) => a.index.compareTo(b.index));
 
     return CustomScrollView(
+      key: const ValueKey('habits-scroll'),
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
@@ -377,6 +378,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   Future<void> _showActions(BuildContext context, Habit habit) async {
     final action = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       builder: (sheetContext) {
         final t = AppTokens.of(sheetContext);
         final textTheme = Theme.of(sheetContext).textTheme;

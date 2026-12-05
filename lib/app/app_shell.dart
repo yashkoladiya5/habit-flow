@@ -54,6 +54,7 @@ class AppShell extends ConsumerWidget {
         curve: Curves.easeOutCubic,
         child: showFab
             ? FloatingActionButton(
+                key: const ValueKey('add-habit'),
                 heroTag: 'new-habit-fab',
                 tooltip: 'New habit',
                 onPressed: () {

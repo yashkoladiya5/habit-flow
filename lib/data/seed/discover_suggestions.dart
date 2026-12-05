@@ -168,7 +168,7 @@ const List<DiscoverSuggestion> discoverSuggestions = [
     description: 'Five minutes before you stop working, put the day back in order.',
     discoverCategory: DiscoverCategory.productivity,
     category: HabitCategory.lifestyle,
-    iconKey: 'layers',
+    iconKey: 'target',
     colorValue: 0xFFA98467,
   ),
   DiscoverSuggestion(

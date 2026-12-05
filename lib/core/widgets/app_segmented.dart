@@ -41,6 +41,7 @@ class AppSegmented<T> extends StatelessWidget {
                 selected: option.value == value,
                 button: true,
                 child: GestureDetector(
+                  key: ValueKey('segment-${option.label}'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onChanged(option.value),
                   child: AnimatedContainer(

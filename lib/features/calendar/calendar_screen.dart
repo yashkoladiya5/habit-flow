@@ -76,6 +76,7 @@ class _CalendarBodyState extends State<_CalendarBody> {
     final t = AppTokens.of(context);
     if (widget.data.habits.isEmpty) {
       return CustomScrollView(
+        key: const ValueKey('calendar-scroll'),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
@@ -145,6 +146,7 @@ class _CalendarBodyState extends State<_CalendarBody> {
         _visibleMonth.month == widget.data.today.month;
 
     return CustomScrollView(
+      key: const ValueKey('calendar-scroll'),
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),

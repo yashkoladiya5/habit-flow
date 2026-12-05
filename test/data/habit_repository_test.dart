@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitflow/core/constants/app_enums.dart';
@@ -71,13 +71,95 @@ void main() {
     expect(await repository.activeHabitsOnce(), isEmpty);
   });
 
-  test('updates habits without losing creation metadata', () async {
+  test('updates habits without losing creation metadata or history', () async {
     final id = await repository.createHabit(buildDraft());
     final original = (await repository.activeHabitsOnce()).single;
-    await repository.updateHabit(id, buildDraft(title: 'Read twenty pages'));
+    await repository.toggleCompletion(id, DateTime(2026, 1, 15));
+
+    await repository.updateHabit(id, buildDraft(title: '  Read twenty pages  '));
     final updated = (await repository.activeHabitsOnce()).single;
     expect(updated.title, 'Read twenty pages');
     expect(updated.createdAt, original.createdAt);
+    expect(await repository.watchCompletions().first, hasLength(1));
+  });
+
+  test('reminders are stored only while enabled', () async {
+    final id = await repository.createHabit(
+      buildDraft(reminderEnabled: true, reminderMinutes: 7 * 60 + 15),
+    );
+    var habit = (await repository.activeHabitsOnce()).single;
+    expect(habit.reminderEnabled, isTrue);
+    expect(habit.reminderMinutes, 7 * 60 + 15);
+
+    await repository.updateHabit(
+      id,
+      buildDraft(reminderMinutes: 7 * 60 + 15),
+    );
+    habit = (await repository.activeHabitsOnce()).single;
+    expect(habit.reminderEnabled, isFalse);
+    expect(habit.reminderMinutes, isNull);
+  });
+
+  test('custom weekdays are stored sorted and validated', () async {
+    final id = await repository.createHabit(
+      buildDraft(
+        frequency: HabitFrequency.custom,
+        weekdays: const {5, 1, 3},
+      ),
+    );
+    final habit = (await repository.activeHabitsOnce()).single;
+    expect(habit.weekdays, '1,3,5');
+    expect(habit.weekdaySet, {1, 3, 5});
+
+    expect(
+      () => repository.createHabit(
+        buildDraft(frequency: HabitFrequency.custom, weekdays: const {0, 2}),
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(await repository.activeHabitsOnce(), hasLength(1));
+    expect(id, greaterThan(0));
+  });
+
+  test('toggling one habit never touches another', () async {
+    final first = await repository.createHabit(buildDraft(title: 'Read'));
+    final second = await repository.createHabit(buildDraft(title: 'Walk'));
+    final date = DateTime(2026, 2);
+
+    expect(await repository.toggleCompletion(first, date), isTrue);
+    final rows = await database.select(database.habitCompletions).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.habitId, first);
+    expect(rows.single.habitId, isNot(second));
+
+    final ids = await repository.activeHabitsOnce();
+    expect(ids, hasLength(2));
+  });
+
+  test('deleting one habit keeps the other and its history', () async {
+    final first = await repository.createHabit(buildDraft(title: 'Read'));
+    final second = await repository.createHabit(buildDraft(title: 'Walk'));
+    await repository.toggleCompletion(first, DateTime(2026, 2));
+    await repository.toggleCompletion(second, DateTime(2026, 2));
+
+    await repository.deleteHabit(first);
+    final habits = await repository.activeHabitsOnce();
+    expect(habits, hasLength(1));
+    expect(habits.single.id, second);
+    final completions = await repository.watchCompletions().first;
+    expect(completions, hasLength(1));
+    expect(completions.single.habitId, second);
+  });
+
+  test('inactive habits are hidden from the library but remain addressable', () async {
+    final id = await repository.createHabit(buildDraft());
+    await (database.update(database.habits)
+          ..where((tbl) => tbl.id.equals(id)))
+        .write(const HabitsCompanion(isActive: Value(false)));
+
+    expect(await repository.activeHabitsOnce(), isEmpty);
+    expect(await repository.watchActiveHabits().first, isEmpty);
+    expect(await repository.habitById(id), isNotNull);
   });
 
   test('toggle adds, removes and never duplicates a completion', () async {

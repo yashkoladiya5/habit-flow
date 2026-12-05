@@ -69,6 +69,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             .toList(growable: false);
 
     return CustomScrollView(
+      key: const ValueKey('discover-scroll'),
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),

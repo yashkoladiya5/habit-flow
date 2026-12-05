@@ -46,6 +46,7 @@ class _StatisticsBody extends ConsumerWidget {
     final t = AppTokens.of(context);
     if (data.habits.isEmpty) {
       return CustomScrollView(
+        key: const ValueKey('statistics-scroll'),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
@@ -121,6 +122,7 @@ class _StatisticsBody extends ConsumerWidget {
         weekScheduled == 0 ? 0.0 : weekCompleted / weekScheduled;
 
     return CustomScrollView(
+      key: const ValueKey('statistics-scroll'),
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),

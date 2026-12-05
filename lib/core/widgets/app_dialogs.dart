@@ -106,6 +106,7 @@ void showAppSnackBar(
   bool error = false,
   String? actionLabel,
   VoidCallback? onAction,
+  double bottomOffset = 0,
 }) {
   // Inside the main shell, use the anchored toast so messages never float
   // awkwardly above the floating action button.
@@ -121,26 +122,13 @@ void showAppSnackBar(
     return;
   }
 
-  final t = AppTokens.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(
-              error ? LucideIcons.circleAlert : icon,
-              size: 18,
-              color: error ? t.danger : (t.isDark ? t.primary : const Color(0xFFBBD7C1)),
-            ),
-            const SizedBox(width: Space.sm),
-            Expanded(child: Text(message)),
-          ],
-        ),
-        action: actionLabel != null
-            ? SnackBarAction(label: actionLabel, onPressed: onAction ?? () {})
-            : null,
-      ),
-    );
+  showRouteToast(
+    context,
+    message,
+    icon: icon,
+    error: error,
+    actionLabel: actionLabel,
+    onAction: onAction,
+    bottomOffset: bottomOffset,
+  );
 }
