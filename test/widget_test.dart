@@ -46,6 +46,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Morning walk'), findsOneWidget);
+    // Feedback is shown as the anchored shell toast, never as a Scaffold
+    // snackbar that would float above the floating action button.
+    expect(find.text('Habit ready. One day at a time.'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     expect(await harness.database.select(harness.database.habits).get(),
         hasLength(1));
 
