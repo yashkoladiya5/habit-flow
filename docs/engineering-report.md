@@ -2,7 +2,7 @@
 
 **Version:** 1.0.0 (code 1)
 **Platform:** Android, Flutter 3.38.4 / Dart 3.10.3
-**Package:** `com.habitflow.app`
+**Package:** `com.habitflow.tracker`
 **Date:** 5 December 2026
 
 ## 1. Product scope

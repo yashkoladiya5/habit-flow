@@ -7,7 +7,7 @@ Verified against the signed release APK with `aapt2 dump permissions` and
 
 | Field | Value |
 | --- | --- |
-| Package | `com.habitflow.app` |
+| Package | `com.habitflow.tracker` |
 | Version | 1.0.0 (code 1) |
 | minSdk | 24 |
 | targetSdk / compileSdk | 36 |
@@ -21,7 +21,7 @@ Verified against the signed release APK with `aapt2 dump permissions` and
 | `android.permission.POST_NOTIFICATIONS` | Runtime (Android 13+) | Show optional habit reminders |
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Normal | Re-schedule pending reminder alarms after reboot |
 | `android.permission.VIBRATE` | Normal | Notification vibration on supported devices |
-| `com.habitflow.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Signature (auto) | Protects the library's non-exported dynamic receiver |
+| `com.habitflow.tracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Signature (auto) | Protects the library's non-exported dynamic receiver |
 
 ### Permissions intentionally NOT requested
 

@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | App name | HabitFlow — Quiet Habit Tracker |
-| Package | `com.habitflow.app` |
+| Package | `com.habitflow.tracker` |
 | Version | 1.0.0 (versionCode 1) |
 | Category | Health & Fitness (alternative: Lifestyle) |
 | Pricing | Free |

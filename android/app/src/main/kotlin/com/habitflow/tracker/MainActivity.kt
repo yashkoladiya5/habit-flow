@@ -1,4 +1,4 @@
-package com.habitflow.app
+package com.habitflow.tracker
 
 import io.flutter.embedding.android.FlutterActivity
 

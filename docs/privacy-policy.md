@@ -1,6 +1,6 @@
 # HabitFlow Privacy Policy
 
-**App:** HabitFlow (`com.habitflow.app`)
+**App:** HabitFlow (`com.habitflow.tracker`)
 **Effective date:** 5 December 2026
 **Publisher:** Independent publisher
 

@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 val hasReleaseSigning = keystorePropertiesFile.exists()
 
 android {
-    namespace = "com.habitflow.app"
+    namespace = "com.habitflow.tracker"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.habitflow.app"
+        applicationId = "com.habitflow.tracker"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
